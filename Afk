@@ -1,0 +1,41 @@
+-- 1. Телепортация на указанные координаты
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Устанавливаем CFrame
+rootPart.CFrame = CFrame.new(32.4117966, 2.19418597, -12.2001562, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+-- 2. Настройка Auto-Skip
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VoteEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("VoteSkip")
+
+_G.AutoSkipEnabled = true
+print("AutoSkip Script Loaded! Status: " .. tostring(_G.AutoSkipEnabled))
+
+-- Поток для Auto-Skip (раз в 0.1 сек)
+task.spawn(function()
+    while _G.AutoSkipEnabled do
+        VoteEvent:FireServer()
+        task.wait(0.1)
+    end
+end)
+
+-- 3. Цикл для спама спавном юнита (максимально быстро)
+local spawnFunction = ReplicatedStorage:WaitForChild("Functions"):WaitForChild("SpawnTower")
+local unitArgs = {
+    [1] = "Toxic Upgraded Titan Cameraman",
+    [2] = CFrame.new(22.595365524291992, -377.8487548828125, 26.765949249267578) * CFrame.Angles(0, 0, 0)
+}
+
+-- Включаем цикл спама
+task.spawn(function()
+    while true do
+        -- Используем pcall, чтобы скрипт не упал, если юнит временно недоступен
+        pcall(function()
+            spawnFunction:InvokeServer(unpack(unitArgs))
+        end)
+        task.wait() -- Минимально возможная задержка в Roblox
+    end
+end)
+
