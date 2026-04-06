@@ -1,41 +1,71 @@
--- 1. Телепортация на указанные координаты
 local player = game.Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- 1. Телепортация (сразу при запуске)
 local character = player.Character or player.CharacterAdded:Wait()
 local rootPart = character:WaitForChild("HumanoidRootPart")
-
--- Устанавливаем CFrame
 rootPart.CFrame = CFrame.new(32.4117966, 2.19418597, -12.2001562, 1, 0, 0, 0, 1, 0, 0, 0, 1)
 
--- 2. Настройка Auto-Skip
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+-- Функция для принудительного нажатия (через все возможные сигналы)
+local function forceClick(button)
+    if button then
+        -- Вызываем все стандартные события клика
+        for _, connection in pairs(getconnections(button.MouseButton1Click)) do
+            connection:Fire()
+        end
+        for _, connection in pairs(getconnections(button.MouseButton1Down)) do
+            connection:Fire()
+        end
+        for _, connection in pairs(getconnections(button.Activated)) do
+            connection:Fire()
+        end
+    end
+end
+
+-- 2. Цикл для нажатия кнопок (Start и Nightmare)
+task.spawn(function()
+    while true do
+        local pGui = player:FindFirstChild("PlayerGui")
+        if pGui then
+            -- Нажимаем Start
+            local startBtn = pGui:FindFirstChild("NewElevator") and pGui.NewElevator.MainUI:FindFirstChild("Start")
+            if startBtn and startBtn.Visible then
+                forceClick(startBtn)
+            end
+
+            -- Нажимаем Nightmare Vote
+            local voteBtn = pGui:FindFirstChild("ModeVoting") and pGui.ModeVoting.Frame.Container.Nightmare:FindFirstChild("Vote")
+            if voteBtn and voteBtn.Visible then
+                forceClick(voteBtn)
+            end
+        end
+        task.wait(0.5) -- Проверка дважды в секунду
+    end
+end)
+
+-- 3. Auto-Skip (старый проверенный метод)
+_G.AutoSkipEnabled = true
 local VoteEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("VoteSkip")
 
-_G.AutoSkipEnabled = true
-print("AutoSkip Script Loaded! Status: " .. tostring(_G.AutoSkipEnabled))
-
--- Поток для Auto-Skip (раз в 0.1 сек)
 task.spawn(function()
     while _G.AutoSkipEnabled do
-        VoteEvent:FireServer()
+        pcall(function() VoteEvent:FireServer() end)
         task.wait(0.1)
     end
 end)
 
--- 3. Цикл для спама спавном юнита (максимально быстро)
+-- 4. Спам юнитом (Toxic Upgraded Titan Cameraman)
 local spawnFunction = ReplicatedStorage:WaitForChild("Functions"):WaitForChild("SpawnTower")
 local unitArgs = {
     [1] = "Toxic Upgraded Titan Cameraman",
     [2] = CFrame.new(22.595365524291992, -377.8487548828125, 26.765949249267578) * CFrame.Angles(0, 0, 0)
 }
 
--- Включаем цикл спама
 task.spawn(function()
     while true do
-        -- Используем pcall, чтобы скрипт не упал, если юнит временно недоступен
         pcall(function()
             spawnFunction:InvokeServer(unpack(unitArgs))
         end)
-        task.wait() -- Минимально возможная задержка в Roblox
+        task.wait() -- Максимальная скорость
     end
 end)
-
